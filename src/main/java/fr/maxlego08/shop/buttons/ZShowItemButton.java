@@ -1,7 +1,7 @@
 package fr.maxlego08.shop.buttons;
 
-import fr.maxlego08.menu.api.utils.LoreType;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.api.PlayerCache;
 import fr.maxlego08.shop.api.buttons.ItemButton;
@@ -48,7 +48,7 @@ public class ZShowItemButton extends ShowItemButton {
             return Placeholder.getPlaceholder().setPlaceholders(player, line);
         }).collect(Collectors.toList());
 
-        this.plugin.getIManager().getMeta().updateLore(itemMeta, itemLore, LoreType.APPEND);
+        this.plugin.getMenuService().getPlugin().getMetaUpdater().updateLore(itemMeta, itemLore, LoreType.APPEND);
         itemStack.setItemMeta(itemMeta);
         return itemStack;
     }

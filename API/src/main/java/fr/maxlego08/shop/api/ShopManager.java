@@ -1,6 +1,6 @@
 package fr.maxlego08.shop.api;
 
-import fr.maxlego08.menu.api.event.events.ButtonLoadEvent;
+import fr.maxlego08.menu.api.event.ButtonLoadEvent;
 import fr.maxlego08.shop.api.buttons.ItemButton;
 import fr.maxlego08.shop.api.buttons.ItemConfirmButton;
 import org.bukkit.Material;

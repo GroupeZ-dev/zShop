@@ -1,6 +1,6 @@
 package fr.maxlego08.shop.zcore.utils;
 
-import fr.maxlego08.menu.api.utils.MetaUpdater;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.zcore.enums.Message;
 import fr.maxlego08.shop.zcore.utils.nms.NmsVersion;
@@ -42,7 +42,7 @@ public abstract class MessageUtils extends LocationUtils {
      * @param args
      */
     public void messageWO(ShopPlugin plugin, CommandSender sender, Message message, Object... args) {
-        MetaUpdater updater = plugin.getIManager().getMeta();
+        MetaUpdater updater = plugin.getMenuService().getPlugin().getMetaUpdater();
 
         if (sender instanceof ConsoleCommandSender) {
             if (message.getMessages().size() > 0) {
@@ -75,7 +75,7 @@ public abstract class MessageUtils extends LocationUtils {
      * @param args
      */
     public void message(ShopPlugin plugin, CommandSender sender, String message, Object... args) {
-        plugin.getIManager().getMeta().sendMessage(sender, Message.PREFIX.msg() + getMessage(message, args));
+        plugin.getMenuService().getPlugin().getMetaUpdater().sendMessage(sender, Message.PREFIX.msg() + getMessage(message, args));
     }
 
     /**
@@ -89,7 +89,7 @@ public abstract class MessageUtils extends LocationUtils {
      */
     public void message(ShopPlugin plugin, CommandSender sender, Message message, Object... args) {
 
-        MetaUpdater updater = plugin.getIManager().getMeta();
+        MetaUpdater updater = plugin.getMenuService().getPlugin().getMetaUpdater();
 
         if (sender instanceof ConsoleCommandSender) {
             if (message.getMessages().size() > 0) {

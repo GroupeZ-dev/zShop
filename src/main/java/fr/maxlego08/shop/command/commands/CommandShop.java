@@ -11,6 +11,7 @@ public class CommandShop extends VCommand {
         super(plugin);
         this.setPermission(Permission.ZSHOP_HELP);
         this.addSubCommand(new CommandShopReload(plugin));
+        this.addSubCommand(new CommandShopSettings(plugin));
         this.addSubCommand(new CommandShopLogs(plugin));
         this.addSubCommand(new CommandShopConvert(plugin));
         this.addSubCommand(new CommandShopResetLimit(plugin));

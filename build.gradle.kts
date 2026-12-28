@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "fr.maxlego08.shop"
-version = "3.3.7"
+version = "3.4.0"
 
 extra.set("targetFolder", file("target/"))
 extra.set("apiFolder", file("target-api/"))
@@ -68,8 +68,8 @@ allprojects {
     dependencies {
         compileOnly("io.papermc.paper:paper-api:26.2.build.62-beta")
         compileOnly("me.clip:placeholderapi:2.11.6")
-        compileOnly("fr.maxlego08.menu:zmenu-api:1.1.1.6")
-        implementation("fr.traqueur.currencies:currenciesapi:1.0.14")
+        compileOnly("fr.maxlego08.menu:zmenu-api:1.2.0.0")
+        implementation("fr.traqueur.currencies:currenciesapi:1.0.16")
     }
 }
 

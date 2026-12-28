@@ -1,6 +1,6 @@
 package fr.maxlego08.shop.inventory;
 
-import fr.maxlego08.menu.api.utils.MetaUpdater;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.shop.save.Config;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;

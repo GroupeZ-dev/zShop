@@ -75,7 +75,7 @@ public class ZEconomyManager implements EconomyManager {
                 Currencies currencies = Currencies.valueOf(type.toUpperCase());
                 CurrencyProvider currencyProvider = switch (currencies) {
                     case ZMENUITEMS, ITEM -> {
-                        var itemStack = this.plugin.getIManager().loadItemStack(configuration, path + "item.", file);
+                        var itemStack = this.plugin.getMenuService().getPlugin().getItemStackService().load(configuration, path + "item.", file);
                         yield new ZMenuItemProvider(plugin, itemStack);
                     }
                     case ZESSENTIALS, ECOBITS, COINSENGINE, REDISECONOMY, EXCELLENTECONOMY, EXCELLENTEECONOMY -> {

@@ -1,6 +1,6 @@
 package fr.maxlego08.shop.api.buttons;
 
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.shop.api.economy.ShopEconomy;
 
 import java.util.List;

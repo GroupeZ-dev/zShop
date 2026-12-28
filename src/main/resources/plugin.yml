@@ -3,7 +3,7 @@ author: Maxlego08
 main: fr.maxlego08.shop.ShopPlugin
 website: https://groupez.dev
 description: Shop plugin
-version: 3.3.7
+version: 3.4.0
 api-version: 1.13
 folia-supported: true
 depend:
@@ -14,4 +14,11 @@ softdepend:
   - VotingPlugin
   - TokenManager
   - CoinsEngine
+permissions:
+  zshop.settings:
+    description: Edit the options of config.yml in game with /zshoplugin settings
+    default: op
+    children:
+      # Permission exigée par zMenu pour ouvrir l'éditeur du schéma zshop:config
+      zmenu.settings.zshop.config: true
 commands:

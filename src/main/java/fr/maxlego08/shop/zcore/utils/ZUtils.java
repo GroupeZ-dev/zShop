@@ -686,7 +686,7 @@ public abstract class ZUtils extends MessageUtils {
     }
 
     protected void runAsync(ShopPlugin plugin, Runnable runnable) {
-        plugin.getIManager().getScheduler().runAsync(w -> runnable.run());
+        plugin.getMenuService().getPlugin().getScheduler().runAsync(w -> runnable.run());
     }
 
     protected Object getPrivateField(Object object, String field) throws SecurityException, NoSuchFieldException, IllegalArgumentException, IllegalAccessException {

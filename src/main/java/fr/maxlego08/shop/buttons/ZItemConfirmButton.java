@@ -1,8 +1,9 @@
 package fr.maxlego08.shop.buttons;
 
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.ZShopManager;
 import fr.maxlego08.shop.api.buttons.ItemConfirmButton;
@@ -79,9 +80,7 @@ public class ZItemConfirmButton extends ItemConfirmButton {
         Placeholders placeholders = new Placeholders();
         placeholders.register("player", player.getName());
 
-        for (Action confirmAction : this.confirmActions) {
-            confirmAction.preExecute(player, this, this.plugin.getIManager().getFakeInventory(), placeholders);
-        }
+        Action.runAll(this.confirmActions, this.plugin.getMenuService().context(player, null, placeholders, MenuTrigger.CLICK).withButton(this));
 
         if (LogConfig.enableLog || this.enableLog) {
 
@@ -107,7 +106,7 @@ public class ZItemConfirmButton extends ItemConfirmButton {
     }
 
     @Override
-    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot, Placeholders placeholders) {
+    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot, Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
         this.plugin.getShopManager().openConfirm(player, this, this.inventoryConfirm);
     }
