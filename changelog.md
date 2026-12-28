@@ -2,7 +2,7 @@
 
 - [ ] Add an option to disable certain click for purchase confirmation (https://discord.com/channels/511516467615760405/1216306371604250624/1217474577974825081)
 
-# Unreleased
+# 3.4.0
 
 - **Updated**: zMenu API to 1.2.0.0. zShop now requires **zMenu 1.2.0.0 or newer**, so Paper/Folia 1.21.4+
 - **Updated**: [CurrenciesAPI](https://github.com/GroupeZ-dev/CurrenciesAPI) to version 1.0.16 (built against zMenu 1.2.0.0)
