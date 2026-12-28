@@ -1,12 +1,13 @@
 package fr.maxlego08.shop;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
+import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.event.events.ButtonLoadEvent;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.pattern.PatternManager;
+import fr.maxlego08.menu.api.event.ButtonLoadEvent;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.shop.api.PlayerCache;
 import fr.maxlego08.shop.api.PriceModifier;
 import fr.maxlego08.shop.api.PriceType;
@@ -87,12 +88,9 @@ public class ZShopManager extends ZUtils implements ShopManager {
     public void loadConfig() {
 
         Bukkit.getOnlinePlayers().forEach(player -> {
-            Optional<Inventory> optional = this.plugin.getIManager().getCurrentPlayerInventory(player);
-            if (optional.isPresent()) {
-                Inventory inventory = optional.get();
-                if (inventory.getPlugin() == this.plugin) {
-                    player.closeInventory();
-                }
+            Optional<Menu> optional = this.plugin.getMenuService().session(player).currentMenu();
+            if (optional.isPresent() && optional.get().getPlugin() == this.plugin) {
+                player.closeInventory();
             }
         });
 
@@ -189,7 +187,7 @@ public class ZShopManager extends ZUtils implements ShopManager {
             registerDefaultFiles();
         }
 
-        InventoryManager inventoryManager = this.plugin.getIManager();
+        MenuService inventoryManager = this.plugin.getMenuService();
         inventoryManager.deleteInventories(this.plugin);
         this.itemButtons.clear();
 
@@ -315,12 +313,12 @@ public class ZShopManager extends ZUtils implements ShopManager {
         }
         playerCache.setEconomyAction(economyAction);
 
-        InventoryManager inventoryManager = this.plugin.getIManager();
-        List<Inventory> inventories = new ArrayList<>();
-        inventoryManager.getCurrentPlayerInventory(player).ifPresent(inventories::add);
-        Optional<Inventory> optional = inventoryManager.getInventory(this.plugin, inventoryName);
+        MenuService inventoryManager = this.plugin.getMenuService();
+        Optional<Menu> optional = inventoryManager.getInventory(ZMenuKeys.fileKey(this.plugin.getName(), inventoryName));
+        if (optional.isEmpty()) optional = inventoryManager.findInventory(inventoryName);
 
-        if (optional.isPresent()) inventoryManager.openInventory(player, optional.get(), 1, inventories);
+        // Ouvre le menu en gardant le menu courant dans l'historique (bouton retour)
+        if (optional.isPresent()) inventoryManager.openFromCurrent(player, optional.get(), 1);
         else message(this.plugin, player, Message.INVENTORY_NOT_FOUND, "%name%", inventoryName);
     }
 
@@ -576,7 +574,7 @@ public class ZShopManager extends ZUtils implements ShopManager {
 
     @Override
     public void openSellInventory(Player player) {
-        org.bukkit.inventory.Inventory inventory = new SellInventoryHolder(this.plugin.getIManager().getMeta()).getInventory();
+        org.bukkit.inventory.Inventory inventory = new SellInventoryHolder(this.plugin.getMenuService().getPlugin().getMetaUpdater()).getInventory();
         player.openInventory(inventory);
     }
 

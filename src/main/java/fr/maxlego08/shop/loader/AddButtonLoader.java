@@ -2,7 +2,7 @@ package fr.maxlego08.shop.loader;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.buttons.ZAddButton;
 import org.bukkit.configuration.file.YamlConfiguration;

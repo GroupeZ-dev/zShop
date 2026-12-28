@@ -30,6 +30,8 @@ public enum Message {
     RELOAD("§aYou have just reloaded the configuration files."),
     DESCRIPTION_RELOAD("Reload configuration files"),
     DESCRIPTION_LOGS("Display logs informations"),
+    DESCRIPTION_SETTINGS("Edit the options of config.yml in game"),
+    SETTINGS_UNAVAILABLE("§cThe settings editor is not available, check the console."),
     DESCRIPTION_CONVERT("Convert ShopGUIPlus config to zShop"),
     DESCRIPTION_SELL_ALL("Sell all items in your inventory"),
     DESCRIPTION_SELL_ALLHAND("Sell all the items that are in your hand"),

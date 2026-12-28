@@ -14,4 +14,11 @@ softdepend:
   - VotingPlugin
   - TokenManager
   - CoinsEngine
+permissions:
+  zshop.settings:
+    description: Edit the options of config.yml in game with /zshoplugin settings
+    default: op
+    children:
+      # Permission exigée par zMenu pour ouvrir l'éditeur du schéma zshop:config
+      zmenu.settings.zshop.config: true
 commands:

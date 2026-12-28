@@ -1,10 +1,10 @@
 package fr.maxlego08.shop.buttons;
 
-import fr.maxlego08.menu.api.MenuItemStack;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.LoreType;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.ZShopManager;
 import fr.maxlego08.shop.api.PriceModifier;
@@ -410,7 +410,7 @@ public class ZItemButton extends ItemButton {
     }
 
     private void commands(int amount, String itemName, String price, HistoryType type, Player player) {
-        plugin.getIManager().getScheduler().runAtLocation(player.getLocation(), w -> {
+        plugin.getMenuService().getPlugin().getScheduler().runAtLocation(player.getLocation(), w -> {
             for (String command : (type == HistoryType.SELL ? sellCommands : buyCommands)) {
                 command = command.replace("%amount%", String.valueOf(amount));
                 command = command.replace("%item%", itemName);
@@ -503,7 +503,7 @@ public class ZItemButton extends ItemButton {
             }
         }
 
-        MetaUpdater metaUpdater = plugin.getIManager().getMeta();
+        MetaUpdater metaUpdater = plugin.getMenuService().getPlugin().getMetaUpdater();
         metaUpdater.updateLore(itemMeta, buildLore(player), LoreType.APPEND);
 
         itemStack.setItemMeta(itemMeta);
@@ -511,7 +511,7 @@ public class ZItemButton extends ItemButton {
     }
 
     @Override
-    public void onRightClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onRightClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
         super.onRightClick(player, event, inventory, slot);
         if (canSell()) {
             this.plugin.getShopManager().openSell(player, this, this.inventorySell);
@@ -519,7 +519,7 @@ public class ZItemButton extends ItemButton {
     }
 
     @Override
-    public void onMiddleClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onMiddleClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
         super.onMiddleClick(player, event, inventory, slot);
         if (canSell()) {
             sell(player, 0);
@@ -527,7 +527,7 @@ public class ZItemButton extends ItemButton {
     }
 
     @Override
-    public void onLeftClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onLeftClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
         super.onLeftClick(player, event, inventory, slot);
         if (canBuy()) {
             this.plugin.getShopManager().openBuy(player, this, this.inventoryBuy);
@@ -537,7 +537,7 @@ public class ZItemButton extends ItemButton {
     @Override
     public List<String> buildLore(Player player) {
 
-        MenuItemStack menuItemStack = this.getItemStack();
+        MenuItem menuItemStack = this.getItemStack();
         if (menuItemStack == null) return new ArrayList<>();
 
         int amount = menuItemStack.parseAmount(player);

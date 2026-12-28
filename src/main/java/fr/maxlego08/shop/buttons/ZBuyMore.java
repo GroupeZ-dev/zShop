@@ -1,7 +1,7 @@
 package fr.maxlego08.shop.buttons;
 
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.api.buttons.BuyMore;
 import fr.maxlego08.shop.api.buttons.ItemButton;
@@ -20,7 +20,7 @@ public class ZBuyMore extends BuyMore {
     }
 
     @Override
-    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot, @NotNull Placeholders placeholders) {
+    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot, @NotNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
 
         ItemButton itemButton = this.plugin.getShopManager().getCache(player).getItemButton();

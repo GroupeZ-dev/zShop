@@ -1,10 +1,12 @@
 package fr.maxlego08.shop;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.InventoryManager;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.loader.NoneLoader;
-import fr.maxlego08.menu.api.pattern.PatternManager;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
+import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.settings.SettingsUpdate;
 import fr.maxlego08.shop.api.ShopManager;
 import fr.maxlego08.shop.api.economy.EconomyManager;
 import fr.maxlego08.shop.api.history.HistoryManager;
@@ -32,6 +34,7 @@ import fr.maxlego08.shop.loader.ShowItemButtonLoader;
 import fr.maxlego08.shop.placeholder.LocalPlaceholder;
 import fr.maxlego08.shop.placeholder.Placeholder;
 import fr.maxlego08.shop.save.Config;
+import fr.maxlego08.shop.save.ShopSettings;
 import fr.maxlego08.shop.save.MessageLoader;
 import fr.maxlego08.shop.zcore.ZPlugin;
 import fr.maxlego08.shop.zcore.logger.Logger;
@@ -39,6 +42,8 @@ import fr.maxlego08.shop.zcore.utils.ZTranslationManager;
 import fr.maxlego08.shop.zcore.utils.plugins.Metrics;
 import fr.maxlego08.shop.zcore.utils.plugins.Plugins;
 import org.bukkit.Bukkit;
+
+import java.util.logging.Level;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicePriority;
@@ -56,12 +61,12 @@ public class ShopPlugin extends ZPlugin {
     private final ShopManager shopManager = new ZShopManager(this);
     private final ZLimitManager limitManager = new ZLimitManager(this);
     private final TranslationManager translationManager = new ZTranslationManager(this);
-    public int minimumVersion = 1100;
+    public int minimumVersion = 1200;
     private HistoryManager historyManager;
-    private InventoryManager inventoryManager;
+    private MenuService menuService;
     private CommandManager commandManager;
+    private ButtonService buttonService;
     private PatternManager patternManager;
-    private ButtonManager buttonManager;
     private boolean isLoad = false;
     private final BukkitContext context = new BukkitContext.Factory(this, "ccfaa9ae0f7e0df979de73a0c8cb61a2")
             .metrics(dev.faststats.Metrics.Factory::create)
@@ -109,13 +114,12 @@ public class ShopPlugin extends ZPlugin {
         manager.register(LimiterManager.class, limitManager, this, ServicePriority.Normal);
         manager.register(HistoryManager.class, historyManager, this, ServicePriority.Normal);
 
-        this.inventoryManager = this.getProvider(InventoryManager.class);
+        this.menuService = this.getProvider(MenuService.class);
         this.commandManager = this.getProvider(CommandManager.class);
         this.patternManager = this.getProvider(PatternManager.class);
-        this.buttonManager = this.getProvider(ButtonManager.class);
+        this.buttonService = this.getProvider(ButtonService.class);
 
         var menuListener = new MenuListener(this.shopManager);
-        this.inventoryManager.registerFastEvent(this, menuListener);
         this.addListener(menuListener);
 
         this.registerCommand("zshoplugin", new CommandShop(this), "zpl");
@@ -134,6 +138,7 @@ public class ShopPlugin extends ZPlugin {
         this.limitManager.load(this.getPersist());
 
         this.saveDefaultConfig();
+        this.registerSettings();
         this.economyManager.loadEconomies();
         this.loadButtons();
 
@@ -178,6 +183,31 @@ public class ShopPlugin extends ZPlugin {
         this.postDisable();
     }
 
+    /**
+     * Déclare les options de config.yml auprès de zMenu pour /zshoplugin settings. Un échec ne
+     * doit jamais empêcher le plugin de démarrer : seule la commande est alors indisponible.
+     */
+    private void registerSettings() {
+        try {
+            var settings = this.menuService.getPlugin().getSettingsService().register(this, ShopSettings.SCHEMA);
+            settings.listen(this::applySettings);
+        } catch (LinkageError | RuntimeException exception) {
+            getLogger().log(Level.WARNING, "Unable to register the in-game settings, /zshoplugin settings is disabled", exception);
+        }
+    }
+
+    /**
+     * Appelé par zMenu après l'écriture de config.yml (éditeur en jeu, {@code /zm settings set},
+     * rechargement des paramètres). Le fichier est la source de vérité : on le relit et on
+     * recharge {@link Config}, sans recharger les boutiques ni les inventaires.
+     */
+    private void applySettings(SettingsUpdate update) {
+        if (!this.isEnabled() || update.changes().isEmpty()) return;
+
+        this.reloadConfig();
+        Config.load((YamlConfiguration) getConfig());
+    }
+
     @Override
     public void reloadFiles() {
 
@@ -201,8 +231,8 @@ public class ShopPlugin extends ZPlugin {
         return economyManager;
     }
 
-    public InventoryManager getIManager() {
-        return inventoryManager;
+    public MenuService getMenuService() {
+        return menuService;
     }
 
     public ShopManager getShopManager() {
@@ -219,16 +249,17 @@ public class ShopPlugin extends ZPlugin {
 
     private void loadButtons() {
 
-        this.buttonManager.unregisters(this);
-        this.buttonManager.register(new ItemButtonLoader(this));
-        this.buttonManager.register(new ItemConfirmButtonLoader(this));
-        this.buttonManager.register(new ShowItemButtonLoader(this));
-        this.buttonManager.register(new AddButtonLoader(this));
-        this.buttonManager.register(new BuyMoreLoader(this));
-        this.buttonManager.register(new RemoveButtonLoader(this));
-        this.buttonManager.register(new NoneLoader(this, ZConfirmBuyButton.class, "zshop_confirm_buy"));
-        this.buttonManager.register(new NoneLoader(this, ZConfirmSellButton.class, "zshop_confirm_sell"));
-        this.buttonManager.register(new NoneLoader(this, ZShowConfirmItemButton.class, "zshop_show_confirm"));
+        var buttons = this.menuService.getRegistries().writable(Registries.BUTTON);
+        buttons.unregisterAll(this);
+        buttons.register(this, new ItemButtonLoader(this));
+        buttons.register(this, new ItemConfirmButtonLoader(this));
+        buttons.register(this, new ShowItemButtonLoader(this));
+        buttons.register(this, new AddButtonLoader(this));
+        buttons.register(this, new BuyMoreLoader(this));
+        buttons.register(this, new RemoveButtonLoader(this));
+        buttons.register(this, new NoneLoader(this, ZConfirmBuyButton.class, "zshop_confirm_buy"));
+        buttons.register(this, new NoneLoader(this, ZConfirmSellButton.class, "zshop_confirm_sell"));
+        buttons.register(this, new NoneLoader(this, ZShowConfirmItemButton.class, "zshop_show_confirm"));
 
     }
 
@@ -240,8 +271,8 @@ public class ShopPlugin extends ZPlugin {
         return historyManager;
     }
 
-    public ButtonManager getButtonManager() {
-        return buttonManager;
+    public ButtonService getButtonService() {
+        return buttonService;
     }
 
     public TranslationManager getTranslationManager() {

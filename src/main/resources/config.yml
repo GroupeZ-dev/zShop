@@ -14,6 +14,7 @@
 # Commands:
 # - /zshoplugin » Display commands (zshop.help) (aliases: /zpl)
 # - /zshoplugin reload » Reload config files (zshop.reload)
+# - /zshoplugin settings » Edit this file in game, requires a 1.21.6+ client (zshop.settings)
 # - /zshoplugin convert » Convert ShopGuiPlus config to zShop. Attention, about 90% of your configuration will be converted, you will have to adapt some elements (zshop.convert)
 # - /zshoplugin logs » Display player's logs (zshop.logs)
 #

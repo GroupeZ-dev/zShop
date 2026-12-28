@@ -2,8 +2,8 @@ package fr.maxlego08.shop.loader;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.button.ButtonLoader;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.shop.ShopPlugin;
 import fr.maxlego08.shop.api.economy.ShopEconomy;
 import fr.maxlego08.shop.buttons.ZItemConfirmButton;
@@ -54,7 +54,7 @@ public class ItemConfirmButtonLoader extends ButtonLoader {
         if (list != null) {
             try {
                 List<Map<String, Object>> maps = (List<Map<String, Object>>) list;
-                confirmActions = this.plugin.getButtonManager().loadActions(maps, path, new File(plugin.getDataFolder(), "?.yml"));
+                confirmActions = this.plugin.getButtonService().loadActions(maps, path, new File(plugin.getDataFolder(), "?.yml"));
             } catch (Exception exception) {
                 exception.printStackTrace();
             }
